@@ -1,0 +1,33 @@
+.mb-8
+  %h1.text-3xl.font-bold.text-gray-800 Yazarlar
+  %p.text-gray-600.mt-2 Kütüphanemizdeki yazarları keşfedin
+
+.bg-white.rounded-lg.shadow-md.p-6.mb-8
+  = form_with url: authors_path, method: :get, class: 'flex gap-4' do |f|
+    = f.text_field :search, placeholder: 'Yazar ara...', value: params[:search], class: 'flex-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500'
+    = f.submit 'Ara', class: 'px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700'
+    = link_to 'Temizle', authors_path, class: 'px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400'
+
+.grid.grid-cols-1.md:grid-cols-2.lg:grid-cols-3.gap-6
+  - @authors.each do |author|
+    = link_to author_path(author), class: 'block' do
+      .bg-white.rounded-lg.shadow-md.p-6.hover:shadow-xl.transition-all.duration-300.transform.hover:-translate-y-1
+        .flex.items-start.mb-4
+          .w-16.h-16.bg-gradient-to-br.from-indigo-500.to-purple-600.rounded-full.flex.items-center.justify-center.text-white.text-2xl.font-bold.mr-4
+            = author.name[0].upcase
+          
+          .flex-1
+            %h3.text-xl.font-bold.text-gray-800.mb-2= author.name
+            - if author.biography.present?
+              %p.text-gray-600.text-sm.line-clamp-2= author.biography
+        
+        .flex.items-center.justify-between.pt-4.border-t
+          .text-sm.text-gray-500
+            %span.font-bold.text-indigo-600= author.books.count
+            kitap
+          
+          .text-indigo-600
+            %svg.w-5.h-5{fill: 'currentColor', viewBox: '0 0 20 20'}
+              %path{fill_rule: 'evenodd', d: 'M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z'}
+
+= render 'shared/pagination', collection: @authors

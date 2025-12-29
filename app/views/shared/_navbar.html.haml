@@ -1,0 +1,45 @@
+%nav.bg-white.shadow-lg
+  .container.mx-auto.px-4
+    .flex.justify-between.items-center.py-4
+      .flex.items-center.space-x-8
+        = link_to root_path, class: 'text-2xl font-bold text-indigo-600' do
+          📚 Kütüphane
+        
+        .hidden.md:flex.space-x-6
+          = link_to 'Kitaplar', books_path, class: 'text-gray-700 hover:text-indigo-600'
+          = link_to 'Kategoriler', categories_path, class: 'text-gray-700 hover:text-indigo-600'
+          = link_to 'Yazarlar', authors_path, class: 'text-gray-700 hover:text-indigo-600'
+          
+          - if user_signed_in?
+            = link_to 'Ödünç Aldıklarım', my_loans_loans_path, class: 'text-gray-700 hover:text-indigo-600'
+      
+      .flex.items-center.space-x-4
+        - if user_signed_in?
+          - if current_user.admin?
+            = link_to 'Admin Panel', admin_root_path, class: 'px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700'
+          
+          .relative.group
+            %button.flex.items-center.space-x-2.text-gray-700.hover:text-indigo-600
+              %span= current_user.name
+              %svg.w-4.h-4{fill: 'currentColor', viewBox: '0 0 20 20'}
+                %path{fill_rule: 'evenodd', d: 'M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z'}
+            
+            .absolute.right-0.mt-2.w-48.bg-white.rounded-lg.shadow-lg.py-2.hidden.group-hover:block.z-10
+              .px-4.py-2.text-sm.text-gray-500.border-b
+                = current_user.email
+                .text-xs.text-indigo-600= current_user.role.titleize
+                - if current_user.penalty_points > 0
+                  .text-xs.text-red-600= "Ceza: #{current_user.penalty_points} puan"
+              
+              = link_to my_loans_loans_path, class: 'block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100' do
+                Ödünç Aldıklarım
+              
+              = link_to loans_path, class: 'block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100' do
+                Tüm Ödünçler
+              
+              .border-t
+                = button_to destroy_user_session_path, method: :delete, class: 'w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100' do
+                  Çıkış Yap
+        - else
+          = link_to 'Giriş Yap', new_user_session_path, class: 'px-4 py-2 text-indigo-600 hover:text-indigo-800'
+          = link_to 'Kayıt Ol', new_user_registration_path, class: 'px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700'

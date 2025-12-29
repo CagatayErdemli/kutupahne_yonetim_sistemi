@@ -1,0 +1,69 @@
+.mb-8
+  %h1.text-3xl.font-bold.text-gray-800 Ödünç Aldığım Kitaplar
+  %p.text-gray-600.mt-2 
+    Aktif:
+    %span.font-bold.text-indigo-600= current_user.active_loans_count
+    \/ 3
+    - if current_user.penalty_points > 0
+      %span.ml-4.text-red-600
+        Ceza Puanı:
+        %strong= current_user.penalty_points
+
+- active_loans = @loans.select(&:active?)
+- if active_loans.any?
+  .mb-8
+    %h2.text-2xl.font-bold.text-gray-800.mb-4 Aktif Ödünçler
+    .grid.gap-4
+      - active_loans.each do |loan|
+        .bg-white.rounded-lg.shadow-md.p-6.border-l-4{class: loan.days_overdue > 0 ? 'border-red-500' : 'border-blue-500'}
+          .flex.justify-between.items-start
+            .flex-1
+              %h3.text-xl.font-bold.text-gray-800.mb-2
+                = link_to loan.book.title, book_path(loan.book), class: 'hover:text-indigo-600'
+              
+              .space-y-2.text-sm.text-gray-600
+                .flex.items-center
+                  %span.font-semibold.w-32 Alış Tarihi:
+                  = loan.created_at.strftime('%d.%m.%Y')
+                
+                .flex.items-center
+                  %span.font-semibold.w-32 Teslim Tarihi:
+                  %span{class: loan.due_date < Date.current ? 'text-red-600 font-bold' : ''}
+                    = loan.due_date.strftime('%d.%m.%Y')
+                
+                - if loan.days_overdue > 0
+                  .flex.items-center
+                    %span.font-semibold.w-32 Gecikme:
+                    %span.text-red-600.font-bold
+                      = "#{loan.days_overdue} gün (#{loan.days_overdue * 2} ceza puanı)"
+            
+            .flex.flex-col.gap-2.ml-4
+              = link_to 'Detay', loan_path(loan), class: 'px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 text-center text-sm'
+              = button_to 'İade Et', return_book_loan_path(loan), method: :patch, class: 'px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 text-sm', data: { confirm: 'Kitabı iade etmek istediğinize emin misiniz?' }
+
+- completed_loans = @loans.select(&:completed?)
+- if completed_loans.any?
+  .mb-8
+    %h2.text-2xl.font-bold.text-gray-800.mb-4 Geçmiş Ödünçler
+    .grid.gap-4
+      - completed_loans.each do |loan|
+        .bg-white.rounded-lg.shadow-md.p-6.opacity-75
+          .flex.justify-between.items-start
+            .flex-1
+              %h3.text-lg.font-bold.text-gray-800.mb-2
+                = link_to loan.book.title, book_path(loan.book), class: 'hover:text-indigo-600'
+              
+              .space-y-1.text-sm.text-gray-600
+                %p
+                  Alış:
+                  = loan.created_at.strftime('%d.%m.%Y')
+                %p
+                  İade:
+                  = loan.return_date.strftime('%d.%m.%Y')
+            
+            = link_to 'Detay', loan_path(loan), class: 'px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 text-sm'
+
+- if @loans.empty?
+  .bg-white.rounded-lg.shadow-md.p-12.text-center
+    %p.text-gray-500.text-xl Henüz ödünç alma kaydınız bulunmuyor
+    = link_to 'Kitaplara Göz At', books_path, class: 'mt-4 inline-block px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700'

@@ -1,0 +1,58 @@
+- content_for :page_title, 'Kullanıcı Yönetimi'
+
+.bg-white.rounded-lg.shadow-md.p-6.mb-6
+  = form_with url: admin_users_path, method: :get, class: 'grid grid-cols-1 md:grid-cols-4 gap-4' do |f|
+    = f.text_field :search, placeholder: 'İsim veya email ara...', value: params[:search], class: 'px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500'
+    
+    = f.select :role, options_for_select([['Üye', 'member'], ['Kütüphaneci', 'librarian'], ['Admin', 'admin']], params[:role]), { include_blank: 'Tüm Roller' }, class: 'px-4 py-2 border rounded-lg'
+    
+    = f.select :with_penalty, options_for_select([['Evet', 'true']], params[:with_penalty]), { include_blank: 'Ceza Durumu' }, class: 'px-4 py-2 border rounded-lg'
+    
+    .flex.gap-2
+      = f.submit 'Filtrele', class: 'px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700'
+      = link_to 'Temizle', admin_users_path, class: 'px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400'
+
+.bg-white.rounded-lg.shadow-md.overflow-hidden
+  %table.min-w-full.divide-y.divide-gray-200
+    %thead.bg-gray-50
+      %tr
+        %th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase İsim
+        %th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase Email
+        %th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase Rol
+        %th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase Üyelik
+        %th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase Aktif Ödünç
+        %th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase Ceza Puanı
+        %th.px-6.py-3.text-right.text-xs.font-medium.text-gray-500.uppercase İşlemler
+    
+    %tbody.bg-white.divide-y.divide-gray-200
+      - @users.each do |user|
+        %tr.hover:bg-gray-50
+          %td.px-6.py-4.whitespace-nowrap
+            %p.font-semibold.text-gray-800= user.name
+          
+          %td.px-6.py-4.whitespace-nowrap
+            %p.text-sm.text-gray-600= user.email
+          
+          %td.px-6.py-4.whitespace-nowrap
+            %span.px-2.py-1.text-xs.rounded-full{class: user.admin? ? 'bg-purple-100 text-purple-800' : user.librarian? ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'}
+              = user.role.titleize
+          
+          %td.px-6.py-4.whitespace-nowrap
+            %p.text-sm.text-gray-600= user.membership_date.strftime('%d.%m.%Y')
+          
+          %td.px-6.py-4.whitespace-nowrap.text-center
+            %span.font-bold{class: user.active_loans_count > 0 ? 'text-blue-600' : 'text-gray-400'}
+              = user.active_loans_count
+          
+          %td.px-6.py-4.whitespace-nowrap.text-center
+            %span.font-bold{class: user.penalty_points > 0 ? 'text-red-600' : 'text-gray-400'}
+              = user.penalty_points
+          
+          %td.px-6.py-4.whitespace-nowrap.text-right.text-sm.font-medium
+            .flex.justify-end.gap-2
+              = link_to 'Detay', admin_user_path(user), class: 'text-indigo-600 hover:text-indigo-900'
+              = link_to 'Düzenle', edit_admin_user_path(user), class: 'text-yellow-600 hover:text-yellow-900'
+              - if user != current_user
+                = button_to 'Sil', admin_user_path(user), method: :delete, data: { confirm: 'Emin misiniz?' }, class: 'text-red-600 hover:text-red-900'
+
+= render 'shared/pagination', collection: @users

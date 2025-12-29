@@ -1,0 +1,25 @@
+!!!
+%html
+  %head
+    %meta{:content => "text/html; charset=UTF-8", "http-equiv" => "Content-Type"}/
+    %title Kütüphane Yönetim Sistemi
+    %meta{:name => "viewport", :content => "width=device-width,initial-scale=1"}/
+    %meta{:name => "turbo-cache-control", :content => "no-cache"}/
+    = csrf_meta_tags
+    = csp_meta_tag
+    = stylesheet_link_tag "tailwind", "inter-font", "data-turbo-track": "reload"
+    = stylesheet_link_tag "application", "data-turbo-track": "reload"
+    = javascript_importmap_tags
+
+  %body.bg-gray-50.min-h-screen
+    = render 'shared/navbar'
+    
+    - if notice
+      = render 'shared/flash', message: notice, type: 'success'
+    - if alert
+      = render 'shared/flash', message: alert, type: 'error'
+    
+    %main.container.mx-auto.px-4.py-8
+      = yield
+
+    = render 'shared/footer'

@@ -1,0 +1,25 @@
+!!!
+%html
+  %head
+    %meta{:content => "text/html; charset=UTF-8", "http-equiv" => "Content-Type"}/
+    %title Admin Panel - Kütüphane Yönetim Sistemi
+    %meta{:name => "viewport", :content => "width=device-width,initial-scale=1"}/
+    = csrf_meta_tags
+    = csp_meta_tag
+    = stylesheet_link_tag "tailwind", "inter-font", "data-turbo-track": "reload"
+    = stylesheet_link_tag "application", "data-turbo-track": "reload"
+    = javascript_importmap_tags
+
+  %body.bg-gray-100.min-h-screen
+    = render 'admin/shared/sidebar'
+    
+    .ml-64
+      = render 'admin/shared/topbar'
+      
+      - if notice
+        = render 'shared/flash', message: notice, type: 'success'
+      - if alert
+        = render 'shared/flash', message: alert, type: 'error'
+      
+      %main.p-8
+        = yield

@@ -1,0 +1,101 @@
+- content_for :page_title, 'Kullanıcı Detayı'
+
+.grid.grid-cols-1.lg:grid-cols-3.gap-6.mb-6
+  .lg:col-span-1
+    .bg-white.rounded-lg.shadow-md.p-6
+      .text-center.mb-6
+        .w-24.h-24.bg-gradient-to-br.from-indigo-500.to-purple-600.rounded-full.flex.items-center.justify-center.text-white.text-4xl.font-bold.mx-auto
+          = @user.name[0].upcase
+        
+        %h2.text-2xl.font-bold.text-gray-800.mt-4= @user.name
+        %p.text-gray-600= @user.email
+        
+        %span.inline-block.px-3.py-1.mt-2.text-sm.rounded-full{class: @user.admin? ? 'bg-purple-100 text-purple-800' : @user.librarian? ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'}
+          = @user.role.titleize
+      
+      .space-y-4.border-t.pt-4
+        .flex.justify-between
+          %span.text-gray-600 Üyelik Tarihi:
+          %span.font-semibold= @user.membership_date.strftime('%d.%m.%Y')
+        
+        .flex.justify-between
+          %span.text-gray-600 Aktif Ödünç:
+          %span.font-bold{class: @user.active_loans_count > 0 ? 'text-blue-600' : 'text-gray-400'}
+            = "#{@user.active_loans_count} / 3"
+        
+        .flex.justify-between
+          %span.text-gray-600 Ceza Puanı:
+          %span.font-bold{class: @user.penalty_points > 0 ? 'text-red-600' : 'text-green-600'}
+            = @user.penalty_points
+        
+        .flex.justify-between
+          %span.text-gray-600 Ödünç Alabilir mi?:
+          - if @user.can_borrow?
+            %span.text-green-600.font-semibold ✓ Evet
+          - else
+            %span.text-red-600.font-semibold ✗ Hayır
+      
+      .flex.gap-2.mt-6
+        = link_to 'Düzenle', edit_admin_user_path(@user), class: 'flex-1 px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 text-center'
+        = link_to 'Geri', admin_users_path, class: 'flex-1 px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 text-center'
+  
+  .lg:col-span-2
+    .bg-white.rounded-lg.shadow-md.p-6.mb-6
+      %h3.text-xl.font-bold.text-gray-800.mb-4 Aktif Ödünçler
+      - if @active_loans.any?
+        .space-y-3
+          - @active_loans.each do |loan|
+            .border.rounded-lg.p-4
+              .flex.justify-between.items-start
+                .flex-1
+                  %h4.font-semibold.text-gray-800= loan.book.title
+                  %p.text-sm.text-gray-600= loan.book.author.name
+                  .flex.items-center.gap-4.mt-2.text-sm
+                    %span.text-gray-500
+                      Alış:
+                      = loan.created_at.strftime('%d.%m.%Y')
+                    %span{class: loan.due_date < Date.current ? 'text-red-600 font-bold' : 'text-gray-500'}
+                      Teslim:
+                      = loan.due_date.strftime('%d.%m.%Y')
+                    - if loan.days_overdue > 0
+                      %span.text-red-600.font-bold
+                        (#{loan.days_overdue} gün gecikme)
+                
+                = link_to 'Detay', admin_loan_path(loan), class: 'px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 text-sm'
+      - else
+        %p.text-gray-500.text-center.py-4 Aktif ödünç bulunmuyor
+    
+    .bg-white.rounded-lg.shadow-md.p-6.mb-6
+      %h3.text-xl.font-bold.text-gray-800.mb-4 Son Ödünçler
+      - if @loans.any?
+        .space-y-3
+          - @loans.each do |loan|
+            .border.rounded-lg.p-4
+              .flex.justify-between.items-start
+                .flex-1
+                  %h4.font-semibold.text-gray-800= loan.book.title
+                  .flex.items-center.gap-2.mt-2
+                    %span.text-xs.px-2.py-1.rounded-full{class: loan.active? ? 'bg-blue-100 text-blue-800' : loan.completed? ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}
+                      = loan.status.titleize
+                    %span.text-sm.text-gray-500= loan.created_at.strftime('%d.%m.%Y')
+                
+                = link_to 'Detay', admin_loan_path(loan), class: 'text-sm text-indigo-600 hover:underline'
+      - else
+        %p.text-gray-500.text-center.py-4 Ödünç geçmişi bulunmuyor
+    
+    .bg-white.rounded-lg.shadow-md.p-6
+      %h3.text-xl.font-bold.text-gray-800.mb-4 Son Değerlendirmeler
+      - if @reviews.any?
+        .space-y-3
+          - @reviews.each do |review|
+            .border.rounded-lg.p-4
+              .flex.justify-between.items-start.mb-2
+                %h4.font-semibold.text-gray-800= review.book.title
+                .flex.items-center
+                  %span.text-yellow-500 ⭐
+                  %span.ml-1.font-bold= review.rating
+              
+              %p.text-sm.text-gray-600= truncate(review.content, length: 100)
+              %p.text-xs.text-gray-400.mt-2= review.created_at.strftime('%d.%m.%Y')
+      - else
+        %p.text-gray-500.text-center.py-4 Değerlendirme bulunmuyor

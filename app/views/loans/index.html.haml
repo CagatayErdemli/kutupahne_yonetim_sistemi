@@ -1,0 +1,62 @@
+.mb-8
+  %h1.text-3xl.font-bold.text-gray-800 Ödünç Alma İşlemleri
+  %p.text-gray-600.mt-2 Tüm ödünç alma kayıtları
+
+.bg-white.rounded-lg.shadow-md.p-6.mb-8
+  = form_with url: loans_path, method: :get, class: 'flex gap-4' do |f|
+    = f.select :status, options_for_select([['Aktif', 'active'], ['Tamamlanmış', 'completed'], ['Gecikmiş', 'overdue']], params[:status]), { include_blank: 'Tüm Durumlar' }, class: 'px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500'
+    
+    = f.submit 'Filtrele', class: 'px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700'
+    = link_to 'Temizle', loans_path, class: 'px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400'
+
+.grid.gap-4
+  - if @loans.any?
+    - @loans.each do |loan|
+      .bg-white.rounded-lg.shadow-md.p-6.hover:shadow-lg.transition-shadow
+        .flex.justify-between.items-start
+          .flex-1
+            .flex.items-center.mb-3
+              - if loan.active?
+                %span.px-3.py-1.bg-blue-100.text-blue-800.text-xs.rounded-full Aktif
+              - elsif loan.completed?
+                %span.px-3.py-1.bg-green-100.text-green-800.text-xs.rounded-full Tamamlandı
+              - elsif loan.overdue?
+                %span.px-3.py-1.bg-red-100.text-red-800.text-xs.rounded-full Gecikmiş
+              
+              - if loan.days_overdue > 0 && loan.active?
+                %span.ml-2.px-3.py-1.bg-red-100.text-red-800.text-xs.rounded-full
+                  = "#{loan.days_overdue} gün gecikme"
+            
+            %h3.text-xl.font-bold.text-gray-800.mb-2
+              = link_to loan.book.title, book_path(loan.book), class: 'hover:text-indigo-600'
+            
+            .space-y-2.text-sm.text-gray-600
+              - if current_user.admin? || current_user.librarian?
+                .flex.items-center
+                  %span.font-semibold.w-32 Kullanıcı:
+                  = loan.user.name
+              
+              .flex.items-center
+                %span.font-semibold.w-32 Alış Tarihi:
+                = loan.created_at.strftime('%d.%m.%Y')
+              
+              .flex.items-center
+                %span.font-semibold.w-32 Teslim Tarihi:
+                %span{class: loan.due_date < Date.current && loan.active? ? 'text-red-600 font-bold' : ''}
+                  = loan.due_date.strftime('%d.%m.%Y')
+              
+              - if loan.return_date
+                .flex.items-center
+                  %span.font-semibold.w-32 İade Tarihi:
+                  = loan.return_date.strftime('%d.%m.%Y')
+          
+          .flex.flex-col.gap-2.ml-4
+            = link_to 'Detay', loan_path(loan), class: 'px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 text-center text-sm'
+            
+            - if loan.active? && (current_user == loan.user || current_user.admin? || current_user.librarian?)
+              = button_to 'İade Et', return_book_loan_path(loan), method: :patch, class: 'px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 text-sm', data: { confirm: 'Kitabı iade etmek istediğinize emin misiniz?' }
+    
+    = render 'shared/pagination', collection: @loans
+  - else
+    .bg-white.rounded-lg.shadow-md.p-12.text-center
+      %p.text-gray-500.text-xl Ödünç alma kaydı bulunamadı

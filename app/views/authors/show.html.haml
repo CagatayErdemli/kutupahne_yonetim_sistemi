@@ -1,0 +1,47 @@
+.max-w-6xl.mx-auto
+  .bg-white.rounded-lg.shadow-lg.p-8.mb-8
+    .flex.items-start
+      .w-24.h-24.bg-gradient-to-br.from-indigo-500.to-purple-600.rounded-full.flex.items-center.justify-center.text-white.text-4xl.font-bold.mr-6
+        = @author.name[0].upcase
+      
+      .flex-1
+        .flex.justify-between.items-start
+          %div
+            %h1.text-3xl.font-bold.text-gray-800= @author.name
+            %p.text-gray-500.mt-2
+              %strong= @author.books.count
+              kitap
+          
+          = link_to 'Tüm Yazarlar', authors_path, class: 'px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400'
+        
+        - if @author.biography.present?
+          .mt-4
+            %h3.font-semibold.text-gray-700.mb-2 Biyografi
+            %p.text-gray-600= @author.biography
+
+  - if @books.any?
+    .mb-8
+      %h2.text-2xl.font-bold.text-gray-800.mb-6 Kitapları
+      .grid.grid-cols-1.md:grid-cols-2.lg:grid-cols-3.xl:grid-cols-4.gap-6
+        - @books.each do |book|
+          = render 'books/book_card', book: book
+      
+      = render 'shared/pagination', collection: @books
+
+  - if @reviews.any?
+    .bg-white.rounded-lg.shadow-lg.p-8
+      %h2.text-2xl.font-bold.text-gray-800.mb-6 Son Değerlendirmeler
+      .space-y-4
+        - @reviews.each do |review|
+          .border-b.pb-4.last:border-b-0
+            .flex.justify-between.items-start.mb-2
+              .flex-1
+                = link_to review.book.title, book_path(review.book), class: 'font-semibold.text-indigo-600.hover:underline'
+                .flex.items-center.mt-1
+                  %span.text-yellow-500 ⭐
+                  %span.ml-1.font-bold= review.rating
+                  %span.ml-2.text-sm.text-gray-500= review.user.name
+              
+              %span.text-sm.text-gray-500= review.created_at.strftime('%d.%m.%Y')
+            
+            %p.text-gray-700.text-sm= truncate(review.content, length: 150)

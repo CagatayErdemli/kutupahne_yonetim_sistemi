@@ -1,0 +1,99 @@
+.max-w-6xl.mx-auto
+  .bg-white.rounded-lg.shadow-lg.overflow-hidden
+    .md:flex
+      .md:w-1/3.bg-gradient-to-br.from-indigo-500.to-purple-600.p-8.flex.items-center.justify-center
+        .text-center
+          .text-white.text-8xl.mb-4 📖
+          - if @book.available?
+            %span.px-4.py-2.bg-green-500.text-white.rounded-full Mevcut
+          - else
+            %span.px-4.py-2.bg-red-500.text-white.rounded-full Stok Yok
+      
+      .md:w-2/3.p-8
+        .flex.justify-between.items-start.mb-6
+          %h1.text-4xl.font-bold.text-gray-800= @book.title
+          
+          - if current_user&.librarian? || current_user&.admin?
+            = link_to 'Düzenle', edit_admin_book_path(@book), class: 'px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600'
+        
+        .space-y-4.mb-6
+          .flex.items-center
+            %span.font-semibold.text-gray-700.w-32 Yazar:
+            = link_to @book.author.name, author_path(@book.author), class: 'text-indigo-600 hover:underline'
+          
+          .flex.items-center
+            %span.font-semibold.text-gray-700.w-32 Kategori:
+            = link_to @book.category.name, category_path(@book.category), class: 'text-indigo-600 hover:underline'
+          
+          .flex.items-center
+            %span.font-semibold.text-gray-700.w-32 Yayın Yılı:
+            %span= @book.publication_year
+          
+          .flex.items-center
+            %span.font-semibold.text-gray-700.w-32 Stok:
+            %span{class: @book.stock_count > 0 ? 'text-green-600 font-bold' : 'text-red-600 font-bold'}
+              = @book.stock_count
+          
+          .flex.items-center
+            %span.font-semibold.text-gray-700.w-32 Değerlendirme:
+            .flex.items-center
+              - if @book.rating > 0
+                %span.text-yellow-500.text-2xl ⭐
+                %span.ml-2.text-xl.font-bold= number_with_precision(@book.rating, precision: 1)
+                %span.ml-1.text-gray-500= "(#{@book.reviews.count} değerlendirme)"
+              - else
+                %span.text-gray-500 Henüz değerlendirme yok
+        
+        - if @book.description.present?
+          .mb-6
+            %h3.font-semibold.text-gray-700.mb-2 Açıklama
+            %p.text-gray-600= @book.description
+        
+        - if user_signed_in? && @book.available_for_loan? && current_user.can_borrow?
+          = button_to 'Ödünç Al', borrow_book_path(@book), method: :post, class: 'w-full py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold'
+        - elsif user_signed_in? && !current_user.can_borrow?
+          .bg-red-100.border.border-red-400.text-red-700.px-4.py-3.rounded
+            - if current_user.penalty_points >= 30
+              %p Ceza puanınız 30'un üzerinde olduğu için ödünç alamazsınız.
+            - elsif current_user.active_loans_count >= 3
+              %p Maksimum 3 aktif ödünç alma hakkınız var.
+
+  .mt-8.bg-white.rounded-lg.shadow-lg.p-8
+    %h2.text-2xl.font-bold.mb-6 Değerlendirmeler
+    
+    - if user_signed_in? && !@book.reviews.exists?(user: current_user)
+      .bg-gray-50.p-6.rounded-lg.mb-6
+        %h3.font-semibold.mb-4 Değerlendirme Yap
+        = form_with model: [@book, @review], local: true do |f|
+          .mb-4
+            = f.label :rating, 'Puan (1-5)', class: 'block font-medium mb-2'
+            = f.select :rating, (1..5).to_a.reverse, {}, class: 'w-full px-4 py-2 border rounded-lg'
+          
+          .mb-4
+            = f.label :content, 'Yorumunuz', class: 'block font-medium mb-2'
+            = f.text_area :content, rows: 4, class: 'w-full px-4 py-2 border rounded-lg', placeholder: 'Kitap hakkındaki düşünceleriniz...'
+          
+          = f.submit 'Değerlendirme Gönder', class: 'px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700'
+    
+    .space-y-6
+      - if @reviews.any?
+        - @reviews.each do |review|
+          .border-b.pb-6
+            .flex.justify-between.items-start.mb-2
+              .flex.items-center
+                .w-10.h-10.bg-indigo-600.text-white.rounded-full.flex.items-center.justify-center.font-bold
+                  = review.user.name[0].upcase
+                .ml-3
+                  %p.font-semibold= review.user.name
+                  %p.text-sm.text-gray-500= review.created_at.strftime('%d.%m.%Y')
+              
+              .flex.items-center
+                %span.text-yellow-500 ⭐
+                %span.ml-1.font-bold= review.rating
+            
+            %p.text-gray-700= review.content
+            
+            - if current_user == review.user || current_user&.admin?
+              = button_to 'Sil', book_review_path(@book, review), method: :delete, data: { confirm: 'Emin misiniz?' }, class: 'mt-2 text-sm text-red-600 hover:text-red-800'
+      - else
+        %p.text-gray-500.text-center.py-8 Henüz değerlendirme yapılmamış

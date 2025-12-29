@@ -1,0 +1,7 @@
+.bg-white.shadow-sm.px-8.py-4.flex.justify-between.items-center
+  %h2.text-2xl.font-bold.text-gray-800= yield(:page_title)
+  
+  .flex.items-center.space-x-4
+    .text-sm.text-gray-600
+      %span.font-semibold= current_user.name
+      %span.text-xs.px-2.py-1.bg-purple-100.text-purple-800.rounded-full.ml-2= current_user.role.titleize

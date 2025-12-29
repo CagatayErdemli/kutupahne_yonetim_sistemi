@@ -1,0 +1,100 @@
+- content_for :page_title, 'Dashboard'
+
+.grid.grid-cols-1.md:grid-cols-2.lg:grid-cols-4.gap-6.mb-8
+  .bg-white.rounded-lg.shadow-md.p-6
+    .flex.items-center.justify-between
+      %div
+        %p.text-gray-500.text-sm Toplam Kitap
+        %p.text-3xl.font-bold.text-gray-800= @stats[:total_books]
+      .text-4xl 📚
+  
+  .bg-white.rounded-lg.shadow-md.p-6
+    .flex.items-center.justify-between
+      %div
+        %p.text-gray-500.text-sm Toplam Kullanıcı
+        %p.text-3xl.font-bold.text-gray-800= @stats[:total_users]
+      .text-4xl 👥
+  
+  .bg-white.rounded-lg.shadow-md.p-6
+    .flex.items-center.justify-between
+      %div
+        %p.text-gray-500.text-sm Aktif Ödünç
+        %p.text-3xl.font-bold.text-green-600= @stats[:active_loans]
+      .text-4xl ✅
+  
+  .bg-white.rounded-lg.shadow-md.p-6
+    .flex.items-center.justify-between
+      %div
+        %p.text-gray-500.text-sm Gecikmiş Ödünç
+        %p.text-3xl.font-bold.text-red-600= @stats[:overdue_loans]
+      .text-4xl ⚠️
+
+.grid.grid-cols-1.md:grid-cols-2.gap-6.mb-8
+  .bg-white.rounded-lg.shadow-md.p-6
+    .flex.items-center.justify-between
+      %div
+        %p.text-gray-500.text-sm Kategori
+        %p.text-3xl.font-bold.text-gray-800= @stats[:total_categories]
+      .text-4xl 📑
+  
+  .bg-white.rounded-lg.shadow-md.p-6
+    .flex.items-center.justify-between
+      %div
+        %p.text-gray-500.text-sm Yazar
+        %p.text-3xl.font-bold.text-gray-800= @stats[:total_authors]
+      .text-4xl ✍️
+  
+  .bg-white.rounded-lg.shadow-md.p-6
+    .flex.items-center.justify-between
+      %div
+        %p.text-gray-500.text-sm Düşük Stok
+        %p.text-3xl.font-bold.text-yellow-600= @stats[:low_stock_books]
+      .text-4xl 📉
+  
+  .bg-white.rounded-lg.shadow-md.p-6
+    .flex.items-center.justify-between
+      %div
+        %p.text-gray-500.text-sm Cezalı Kullanıcı
+        %p.text-3xl.font-bold.text-red-600= @stats[:users_with_penalty]
+      .text-4xl 🚫
+
+.grid.grid-cols-1.lg:grid-cols-2.gap-6.mb-8
+  .bg-white.rounded-lg.shadow-md.p-6
+    %h3.text-xl.font-bold.text-gray-800.mb-4 Son Ödünçler
+    .space-y-3
+      - @recent_loans.each do |loan|
+        .flex.justify-between.items-center.border-b.pb-3
+          .flex-1
+            %p.font-semibold.text-gray-800= loan.book.title
+            %p.text-sm.text-gray-500= loan.user.name
+          %span.text-xs.px-2.py-1.rounded-full{class: loan.active? ? 'bg-blue-100 text-blue-800' : loan.completed? ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}
+            = loan.status.titleize
+  
+  .bg-white.rounded-lg.shadow-md.p-6
+    %h3.text-xl.font-bold.text-gray-800.mb-4 Gecikmiş Ödünçler
+    - if @overdue_loans.any?
+      .space-y-3
+        - @overdue_loans.each do |loan|
+          .flex.justify-between.items-center.border-b.pb-3
+            .flex-1
+              %p.font-semibold.text-gray-800= loan.book.title
+              %p.text-sm.text-gray-500= loan.user.name
+            %span.text-xs.px-2.py-1.bg-red-100.text-red-800.rounded-full
+              = "#{loan.days_overdue} gün"
+    - else
+      %p.text-gray-500.text-center.py-4 Gecikmiş ödünç bulunmuyor
+
+.bg-white.rounded-lg.shadow-md.p-6
+  %h3.text-xl.font-bold.text-gray-800.mb-4 Düşük Stoklu Kitaplar
+  - if @low_stock_books.any?
+    .grid.grid-cols-1.md:grid-cols-2.gap-4
+      - @low_stock_books.each do |book|
+        .flex.justify-between.items-center.border.rounded-lg.p-4
+          .flex-1
+            %p.font-semibold.text-gray-800= book.title
+            %p.text-sm.text-gray-500= book.author.name
+          .text-center
+            %p.text-xs.text-gray-500 Stok
+            %p.text-xl.font-bold.text-red-600= book.stock_count
+  - else
+    %p.text-gray-500.text-center.py-4 Tüm kitaplar yeterli stokta

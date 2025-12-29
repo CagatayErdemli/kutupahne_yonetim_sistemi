@@ -1,0 +1,23 @@
+%footer.bg-gray-800.text-white.mt-12
+  .container.mx-auto.px-4.py-8
+    .grid.grid-cols-1.md:grid-cols-3.gap-8
+      .space-y-4
+        %h3.text-xl.font-bold 📚 Kütüphane
+        %p.text-gray-400 Modern kütüphane yönetim sistemi
+      
+      .space-y-4
+        %h4.font-bold Hızlı Linkler
+        %ul.space-y-2
+          %li= link_to 'Kitaplar', books_path, class: 'text-gray-400 hover:text-white'
+          %li= link_to 'Kategoriler', categories_path, class: 'text-gray-400 hover:text-white'
+          %li= link_to 'Yazarlar', authors_path, class: 'text-gray-400 hover:text-white'
+      
+      .space-y-4
+        %h4.font-bold İletişim
+        %p.text-gray-400
+          Email: info@kutuphane.com
+          %br/
+          Tel: (0312) 123 45 67
+    
+    .border-t.border-gray-700.mt-8.pt-8.text-center.text-gray-400
+      %p &copy; 2024 Kütüphane Yönetim Sistemi. Tüm hakları saklıdır.

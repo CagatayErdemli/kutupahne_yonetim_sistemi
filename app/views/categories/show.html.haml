@@ -1,0 +1,30 @@
+.mb-8
+  .flex.justify-between.items-start
+    .flex-1
+      %h1.text-3xl.font-bold.text-gray-800= @category.name
+      - if @category.description.present?
+        %p.text-gray-600.mt-2= @category.description
+      %p.text-gray-500.mt-2
+        %strong= @category.books.count
+        kitap
+    
+    = link_to 'Tüm Kategoriler', categories_path, class: 'px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400'
+
+.bg-white.rounded-lg.shadow-md.p-6.mb-8
+  = form_with url: category_path(@category), method: :get, class: 'flex gap-4' do |f|
+    = f.select :status, options_for_select([['Mevcut', 'available'], ['Düşük Stok', 'low_stock']], params[:status]), { include_blank: 'Tüm Durumlar' }, class: 'px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500'
+    
+    = f.select :rating, options_for_select([[4, '4+ Yıldız'], [3, '3+ Yıldız'], [2, '2+ Yıldız']], params[:rating]), { include_blank: 'Tüm Puanlar' }, class: 'px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500'
+    
+    = f.submit 'Filtrele', class: 'px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700'
+    = link_to 'Temizle', category_path(@category), class: 'px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400'
+
+- if @books.any?
+  .grid.grid-cols-1.md:grid-cols-2.lg:grid-cols-3.xl:grid-cols-4.gap-6
+    - @books.each do |book|
+      = render 'books/book_card', book: book
+  
+  = render 'shared/pagination', collection: @books
+- else
+  .bg-white.rounded-lg.shadow-md.p-12.text-center
+    %p.text-gray-500.text-xl Bu kategoride kitap bulunamadı
