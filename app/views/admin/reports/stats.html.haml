@@ -1,0 +1,80 @@
+- content_for :title, 'İstatistik Raporu'
+
+.header
+  %h1 📊 Kütüphane İstatistik Raporu
+  %p Rapor Tarihi: #{Date.today.strftime('%d.%m.%Y')}
+
+%h3{style: 'margin-bottom: 15px;'} Genel İstatistikler
+
+.stats-grid
+  .stat-card
+    %h4 Toplam Kitap
+    .value= @total_books
+  
+  .stat-card
+    %h4 Toplam Kullanıcı
+    .value= @total_users
+  
+  .stat-card
+    %h4 Aktif Ödünç
+    .value= @active_loans
+
+.stats-grid{style: 'margin-top: 15px;'}
+  .stat-card{style: 'border-left-color: #DC2626;'}
+    %h4 Gecikmiş Ödünç
+    .value{style: 'color: #DC2626;'}= @overdue_loans
+  
+  .stat-card{style: 'border-left-color: #059669;'}
+    %h4 Toplam Değerlendirme
+    .value{style: 'color: #059669;'}= @total_reviews
+  
+  .stat-card{style: 'border-left-color: #F59E0B;'}
+    %h4 Ortalama Puan
+    .value{style: 'color: #F59E0B;'}= @avg_rating || 'N/A'
+
+%h3{style: 'margin-top: 30px; margin-bottom: 15px;'} En Çok Ödünç Alınan Kitaplar
+
+- if @most_borrowed_books.any?
+  %table
+    %thead
+      %tr
+        %th Sıra
+        %th Kitap Adı
+        %th Yazar
+        %th Kategori
+        %th Ödünç Sayısı
+    %tbody
+      - @most_borrowed_books.each_with_index do |book, index|
+        %tr
+          %td= index + 1
+          %td= book.title
+          %td= book.author.name
+          %td= book.category.name
+          %td.text-center{style: 'font-weight: 600;'}= book.loan_count
+- else
+  %p{style: 'text-align: center; color: #6B7280; padding: 20px;'}
+    Henüz ödünç kaydı bulunmuyor.
+
+%h3{style: 'margin-top: 30px; margin-bottom: 15px;'} Ceza Puanı Olan Kullanıcılar
+
+- if @users_with_penalties.any?
+  %table
+    %thead
+      %tr
+        %th Sıra
+        %th Kullanıcı
+        %th Email
+        %th Rol
+        %th Ceza Puanı
+    %tbody
+      - @users_with_penalties.each_with_index do |user, index|
+        %tr
+          %td= index + 1
+          %td= user.name
+          %td= user.email
+          %td= user.role.titleize
+          %td.text-center
+            %span.badge.badge-danger{style: 'font-size: 12px;'}= user.penalty_points
+- else
+  %p{style: 'text-align: center; color: #059669; padding: 20px; background: #D1FAE5; border-radius: 5px;'}
+    ✅ Harika! Ceza puanı olan kullanıcı bulunmuyor.

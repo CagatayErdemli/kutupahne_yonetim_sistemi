@@ -2,24 +2,15 @@
 %html
   %head
     %meta{:content => "text/html; charset=UTF-8", "http-equiv" => "Content-Type"}/
-    %title Kütüphane Yönetim Sistemi
-    %meta{:name => "viewport", :content => "width=device-width,initial-scale=1"}/
-    %meta{:name => "turbo-cache-control", :content => "no-cache"}/
+    %title= content_for?(:page_title) ? yield(:page_title) + ' - Kütüphane' : 'Kütüphane Yönetim Sistemi'
+    %meta{:content => "width=device-width,initial-scale=1", :name => "viewport"}/
     = csrf_meta_tags
     = csp_meta_tag
-    = stylesheet_link_tag "tailwind", "inter-font", "data-turbo-track": "reload"
     = stylesheet_link_tag "application", "data-turbo-track": "reload"
     = javascript_importmap_tags
-
-  %body.bg-gray-50.min-h-screen
+  %body
     = render 'shared/navbar'
+    = render 'shared/flash'
     
-    - if notice
-      = render 'shared/flash', message: notice, type: 'success'
-    - if alert
-      = render 'shared/flash', message: alert, type: 'error'
-    
-    %main.container.mx-auto.px-4.py-8
+    %main
       = yield
-
-    = render 'shared/footer'

@@ -1,0 +1,19 @@
+Merhaba #{@user.name},
+
+⚠️ ÖNEMLI: Ödünç aldığınız kitabın iade tarihi geçmiştir!
+
+Kitap: #{@book.title}
+Yazar: #{@book.author.name}
+İade Tarihi: #{@loan.due_date.strftime('%d.%m.%Y')}
+
+🚨 #{@days_overdue} gündür gecikme bulunmaktadır!
+
+Hesabınıza #{@days_overdue * 2} ceza puanı eklenmiştir.
+Ceza puanınız 30'u aşarsa ödünç alma hakkınız askıya alınacaktır.
+
+Lütfen kitabı en kısa sürede iade edin.
+
+Kütüphane Ekibi
+
+---
+Bu otomatik bir mesajdır, lütfen yanıtlamayın.

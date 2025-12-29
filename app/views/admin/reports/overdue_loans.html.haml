@@ -1,0 +1,59 @@
+- content_for :title, 'Gecikme Raporu'
+
+.header
+  %h1 ⚠️ Gecikme Raporu
+  %p Rapor Tarihi: #{Date.today.strftime('%d.%m.%Y')}
+
+.info-box{style: 'background: #FEE2E2; border-left: 4px solid #DC2626;'}
+  %h3{style: 'color: #991B1B;'} Önemli Uyarı
+  %p
+    Bu rapor, iade tarihi geçmiş veya gecikmiş durumda olan tüm ödünç kayıtlarını içerir.
+    Toplam #{@overdue_loans.count} gecikmiş ödünç kaydı bulunmaktadır.
+
+- if @overdue_loans.any?
+  %table
+    %thead
+      %tr
+        %th #
+        %th Kullanıcı
+        %th Email
+        %th Kitap
+        %th Son Teslim
+        %th Gecikme (Gün)
+        %th Ceza Puanı
+        %th Durum
+    %tbody
+      - @overdue_loans.each_with_index do |loan, index|
+        - days_overdue = (Date.today - loan.due_date).to_i
+        - penalty = days_overdue * 2
+        %tr
+          %td= index + 1
+          %td= loan.user.name
+          %td= loan.user.email
+          %td= loan.book.title
+          %td= loan.due_date.strftime('%d.%m.%Y')
+          %td.text-center{style: 'color: #DC2626; font-weight: 600;'}
+            = days_overdue
+          %td.text-center{style: 'color: #DC2626; font-weight: 600;'}
+            = penalty
+          %td
+            - if loan.overdue?
+              %span.badge.badge-danger Gecikmiş
+            - else
+              %span.badge.badge-warning Aktif (Süresi Geçmiş)
+
+  .info-box{style: 'margin-top: 30px;'}
+    %h3 Özet
+    %table
+      %tr
+        %td{style: 'width: 50%; font-weight: 600;'} Toplam Gecikmiş Ödünç:
+        %td= @overdue_loans.count
+      %tr
+        %td{style: 'width: 50%; font-weight: 600;'} Toplam Gecikme Günü:
+        %td= @overdue_loans.sum { |loan| (Date.today - loan.due_date).to_i }
+      %tr
+        %td{style: 'width: 50%; font-weight: 600;'} Toplam Ceza Puanı:
+        %td= @overdue_loans.sum { |loan| (Date.today - loan.due_date).to_i * 2 }
+- else
+  %p{style: 'text-align: center; color: #059669; padding: 20px; background: #D1FAE5; border-radius: 5px;'}
+    ✅ Harika! Şu anda gecikmiş ödünç kaydı bulunmuyor.

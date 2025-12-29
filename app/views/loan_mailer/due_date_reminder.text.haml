@@ -1,0 +1,19 @@
+Merhaba #{@user.name},
+
+Ödünç aldığınız kitabın iade tarihi yaklaşıyor.
+
+Kitap: #{@book.title}
+Yazar: #{@book.author.name}
+Son İade Tarihi: #{@loan.due_date.strftime('%d.%m.%Y')}
+
+⚠️ #{@days_remaining} gün sonra iade etmeniz gerekmektedir.
+
+Geç teslim edilen kitaplar için ceza puanı uygulanmaktadır.
+
+Kitabınızı zamanında iade etmenizi rica ederiz.
+
+İyi okumalar,
+Kütüphane Ekibi
+
+---
+Bu otomatik bir mesajdır, lütfen yanıtlamayın.

@@ -78,7 +78,13 @@ class Loan < ApplicationRecord
   end
 
   def schedule_reminder
-    # ReminderWorker'ı daha sonra ekleyeceğiz
-    # ReminderWorker.perform_at(due_date - 2.days, id)
+    # 3 gün önceden hatırlatma için job schedule et
+    reminder_date = due_date - 3.days
+    delay = (reminder_date.to_time - Time.current).to_i
+    
+    if delay > 0
+      ReminderWorker.perform_in(delay.seconds, id)
+      Rails.logger.info "Reminder scheduled for loan ##{id} at #{reminder_date}"
+    end
   end
 end

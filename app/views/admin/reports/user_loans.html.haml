@@ -1,0 +1,63 @@
+- content_for :title, "Kullanıcı Ödünç Geçmişi - #{@user.name}"
+
+.header
+  %h1 📚 Kullanıcı Ödünç Geçmişi
+  %p Rapor Tarihi: #{Date.today.strftime('%d.%m.%Y')}
+
+.info-box
+  %h3 Kullanıcı Bilgileri
+  %table
+    %tr
+      %td{style: 'width: 30%; font-weight: 600;'} İsim:
+      %td= @user.name
+    %tr
+      %td{style: 'width: 30%; font-weight: 600;'} Email:
+      %td= @user.email
+    %tr
+      %td{style: 'width: 30%; font-weight: 600;'} Rol:
+      %td= @user.role.titleize
+    %tr
+      %td{style: 'width: 30%; font-weight: 600;'} Ceza Puanı:
+      %td
+        %span{class: @user.penalty_points > 0 ? 'badge badge-danger' : 'badge badge-success'}
+          = @user.penalty_points
+    %tr
+      %td{style: 'width: 30%; font-weight: 600;'} Üyelik Tarihi:
+      %td= @user.created_at.strftime('%d.%m.%Y')
+
+%h3{style: 'margin-top: 30px; margin-bottom: 15px;'} Ödünç Geçmişi
+
+- if @loans.any?
+  %table
+    %thead
+      %tr
+        %th #
+        %th Kitap
+        %th Yazar
+        %th Ödünç Tarihi
+        %th Son Teslim
+        %th İade Tarihi
+        %th Durum
+    %tbody
+      - @loans.each_with_index do |loan, index|
+        %tr
+          %td= index + 1
+          %td= loan.book.title
+          %td= loan.book.author.name
+          %td= loan.created_at.strftime('%d.%m.%Y')
+          %td= loan.due_date.strftime('%d.%m.%Y')
+          %td= loan.return_date&.strftime('%d.%m.%Y') || '-'
+          %td
+            - case loan.status
+            - when 'active'
+              %span.badge.badge-info Aktif
+            - when 'completed'
+              %span.badge.badge-success Tamamlandı
+            - when 'overdue'
+              %span.badge.badge-danger Gecikmiş
+
+  %p{style: 'margin-top: 20px; font-weight: 600;'}
+    Toplam Ödünç: #{@loans.count}
+- else
+  %p{style: 'text-align: center; color: #6B7280; padding: 20px;'}
+    Henüz ödünç kaydı bulunmuyor.

@@ -1,0 +1,56 @@
+!!!
+%html
+  %head
+    %meta{content: 'text/html; charset=UTF-8', 'http-equiv': 'Content-Type'}
+    %title Gecikmiş Kitap Bildirimi
+    :css
+      body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+      .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+      .header { background: #DC2626; color: white; padding: 20px; text-align: center; }
+      .content { background: #f9fafb; padding: 30px; }
+      .book-info { background: white; padding: 20px; margin: 20px 0; border-left: 4px solid #DC2626; }
+      .alert { background: #FEE2E2; padding: 15px; margin: 20px 0; border-radius: 5px; color: #991B1B; }
+      .footer { text-align: center; padding: 20px; color: #6B7280; font-size: 14px; }
+  %body
+    .container
+      .header
+        %h1 ⚠️ Gecikmiş Kitap Bildirimi
+      
+      .content
+        %p
+          Merhaba
+          = succeed "," do
+            %strong= @user.name
+        
+        %p
+          Ödünç aldığınız kitabın iade tarihi geçmiştir.
+        
+        .book-info
+          %h2= @book.title
+          %p
+            %strong Yazar:
+            = @book.author.name
+          %p
+            %strong İade Tarihi:
+            = @loan.due_date.strftime('%d.%m.%Y')
+        
+        .alert
+          %p
+            🚨
+            %strong
+              = @days_overdue
+              gündür
+            gecikme bulunmaktadır!
+          %p 
+            Hesabınıza
+            %strong= @days_overdue * 2
+            ceza puanı eklenmiştir.
+          %p Ceza puanınız 30'u aşarsa ödünç alma hakkınız askıya alınacaktır.
+        
+        %p Lütfen kitabı en kısa sürede iade edin.
+        
+        %p
+          Kütüphane Ekibi
+      
+      .footer
+        %p Bu otomatik bir mesajdır, lütfen yanıtlamayın.

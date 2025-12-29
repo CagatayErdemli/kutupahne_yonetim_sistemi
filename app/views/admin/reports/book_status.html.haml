@@ -1,2 +1,55 @@
-%h1 Admin::Reports#book_status
-%p Find me in app/views/admin/reports/book_status.html.haml
+- content_for :title, 'Kitap Durum Raporu'
+
+.header
+  %h1 📚 Kitap Durum Raporu
+  %p Rapor Tarihi: #{Date.today.strftime('%d.%m.%Y')}
+
+.stats-grid
+  .stat-card
+    %h4 Toplam Kitap
+    .value= @books.count
+  
+  .stat-card
+    %h4 Stokta Olan
+    .value= @books.select(&:available?).count
+  
+  .stat-card
+    %h4 Düşük Stok
+    .value= @books.select(&:low_stock?).count
+
+%h3{style: 'margin-top: 30px; margin-bottom: 15px;'} Kitap Listesi
+
+- if @books.any?
+  %table
+    %thead
+      %tr
+        %th #
+        %th Kitap Adı
+        %th Yazar
+        %th Kategori
+        %th Basım Yılı
+        %th Stok
+        %th Puan
+        %th Durum
+    %tbody
+      - @books.each_with_index do |book, index|
+        %tr
+          %td= index + 1
+          %td= book.title
+          %td= book.author.name
+          %td= book.category.name
+          %td.text-center= book.publication_year
+          %td.text-center= book.stock_count
+          %td.text-center
+            = book.rating&.round(1) || 'N/A'
+          %td
+            - if book.available?
+              %span.badge.badge-success Stokta
+            - else
+              %span.badge.badge-danger Stokta Yok
+
+  %p{style: 'margin-top: 20px; font-weight: 600;'}
+    Toplam: #{@books.count} kitap
+- else
+  %p{style: 'text-align: center; color: #6B7280; padding: 20px;'}
+    Sistemde kayıtlı kitap bulunmuyor.

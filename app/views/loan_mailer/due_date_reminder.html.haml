@@ -1,0 +1,54 @@
+!!!
+%html
+  %head
+    %meta{content: 'text/html; charset=UTF-8', 'http-equiv': 'Content-Type'}
+    %title Kitap İade Hatırlatması
+    :css
+      body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+      .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+      .header { background: #4F46E5; color: white; padding: 20px; text-align: center; }
+      .content { background: #f9fafb; padding: 30px; }
+      .book-info { background: white; padding: 20px; margin: 20px 0; border-left: 4px solid #4F46E5; }
+      .warning { background: #FEF3C7; padding: 15px; margin: 20px 0; border-radius: 5px; }
+      .footer { text-align: center; padding: 20px; color: #6B7280; font-size: 14px; }
+  %body
+    .container
+      .header
+        %h1 📚 Kitap İade Hatırlatması
+      
+      .content
+        %p
+          Merhaba
+          = succeed "," do
+            %strong= @user.name
+        
+        %p
+          Ödünç aldığınız kitabın iade tarihi yaklaşıyor.
+        
+        .book-info
+          %h2= @book.title
+          %p
+            %strong Yazar:
+            = @book.author.name
+          %p
+            %strong Son İade Tarihi:
+            = @loan.due_date.strftime('%d.%m.%Y')
+        
+        .warning
+          %p
+            ⚠️
+            %strong
+              = @days_remaining
+              gün sonra
+            iade etmeniz gerekmektedir.
+          %p Geç teslim edilen kitaplar için ceza puanı uygulanmaktadır.
+        
+        %p Kitabınızı zamanında iade etmenizi rica ederiz.
+        
+        %p
+          İyi okumalar,
+          %br
+          Kütüphane Ekibi
+      
+      .footer
+        %p Bu otomatik bir mesajdır, lütfen yanıtlamayın.
